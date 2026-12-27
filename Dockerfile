@@ -2,6 +2,9 @@ ARG NGINX_VERSION=1.31.11
 
 FROM nginx:${NGINX_VERSION} AS build
 
+# Pinned google/ngx_brotli commit, for reproducible builds
+ARG NGX_BROTLI_COMMIT=53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1
+
 LABEL maintainer="Ishtiyaq Husain <ishtiyq.husain@gmail.com>" \
       description="nginx with Google brotli compression" \
       vendor="Ishtiyaq Husain"
@@ -20,7 +23,9 @@ RUN apt-get update \
   RUN wget https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz \
   && tar zxf nginx-${NGINX_VERSION}.tar.gz \
   && rm nginx-${NGINX_VERSION}.tar.gz \
-  && git clone --recurse-submodules https://github.com/google/ngx_brotli.git \
+  && git clone https://github.com/google/ngx_brotli.git \
+  && git -C ngx_brotli checkout ${NGX_BROTLI_COMMIT} \
+  && git -C ngx_brotli submodule update --init --recursive \
   && cmake -S ngx_brotli/deps/brotli -B ngx_brotli/deps/brotli/out \
       -DCMAKE_BUILD_TYPE=Release \
       -DBUILD_SHARED_LIBS=OFF \
